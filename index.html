@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NGMP Sustainability Dashboard</title>
+  <style>
+    :root{
+      --bg:#f5fbfb;
+      --card:#ffffff;
+      --accent-green:#2c9f6e;
+      --accent-blue:#2b7fbf;
+      --accent-teal:#2aa7a0;
+      --accent-amber:#f49f42;
+      --muted:#69707a;
+      --shadow: 0 6px 18px rgba(25,40,60,0.08);
+      --radius:14px;
+      --pad:18px;
+      --font-sans: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#f6fbfa 0%,var(--bg) 100%);font-family:var(--font-sans);color:#123; -webkit-font-smoothing:antialiased;}
+    .wrap{max-width:1100px;margin:28px auto;padding:22px;}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+    .title{
+      display:flex;gap:14px;align-items:center;
+    }
+    .logo{
+      width:68px;height:68px;border-radius:12px;background:linear-gradient(135deg,var(--accent-blue),var(--accent-green));
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:20px;box-shadow:var(--shadow)
+    }
+    h1{margin:0;font-size:20px}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+    .controls{display:flex;gap:8px;align-items:center}
+    .btn{
+      background:var(--accent-blue);color:white;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;box-shadow:var(--shadow);font-weight:600;
+    }
+    .btn.ghost{background:transparent;color:var(--accent-blue);border:1px solid rgba(43,127,191,0.12)}
+    .dashboard{display:grid;grid-template-columns:1fr 380px;gap:18px;}
+    .left{
+      display:grid;grid-template-columns:repeat(2,1fr);gap:18px;
+    }
+    .card{
+      background:var(--card);border-radius:var(--radius);padding:var(--pad);box-shadow:var(--shadow);
+    }
+    .card h3{margin:0;font-size:15px;display:flex;gap:10px;align-items:center}
+    .kpi{
+      display:flex;align-items:center;gap:12px;margin-top:12px;
+    }
+    .kpi .metric{font-size:20px;font-weight:700}
+    .kpi .meta{color:var(--muted);font-size:13px}
+    .progress{
+      height:10px;background:rgba(0,0,0,0.06);border-radius:10px;overflow:hidden;margin-top:8px;
+    }
+    .progress > span{display:block;height:100%;background:linear-gradient(90deg,var(--accent-green),var(--accent-teal));border-radius:inherit}
+    /* quadrant colors */
+    .env .accent{color:var(--accent-green)}
+    .soc .accent{color:var(--accent-amber)}
+    .eco .accent{color:var(--accent-blue)}
+    .gov .accent{color:var(--accent-teal)}
+    /* right-side summary */
+    .summary{display:flex;flex-direction:column;gap:12px}
+    .gauge{
+      width:100%;height:160px;background:linear-gradient(180deg,#fbfff9,#f6faf7);border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px;
+    }
+    .gauge svg{flex:0 0 120px}
+    .gauge .gtext{flex:1}
+    .gauge .gtext .val{font-size:28px;font-weight:800}
+    .table{
+      width:100%;border-collapse:collapse;margin-top:8px;
+    }
+    .table td{padding:8px 6px;border-bottom:1px dashed #eee;font-size:13px}
+    .table td.title{font-weight:700}
+    footer{margin-top:16px;color:var(--muted);font-size:12px;text-align:right}
+    /* responsive */
+    @media (max-width:980px){
+      .dashboard{grid-template-columns:1fr; }
+      .left{grid-template-columns:1fr; }
+    }
+    /* small icon style */
+    .icon{
+      width:36px;height:36px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;color:white;font-weight:700;
+    }
+    .icon.env{background:var(--accent-green)}
+    .icon.soc{background:var(--accent-amber)}
+    .icon.eco{background:var(--accent-blue)}
+    .icon.gov{background:var(--accent-teal)}
+    .small{font-size:12px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap" id="capture-area">
+    <header>
+      <div class="title">
+        <div class="logo">NGMP</div>
+        <div>
+          <h1>NGMP Sustainability Dashboard</h1>
+          <p class="lead">Snapshot of Environmental, Social, Economic & Governance KPIs</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="downloadBtn">Download PNG</button>
+        <button class="btn ghost" onclick="window.print()">Print</button>
+      </div>
+    </header>
+
+    <div class="dashboard">
+      <!-- left: 4 quadrant cards -->
+      <div class="left">
+        <!-- Environmental -->
+        <section class="card env" aria-labelledby="env-title">
+          <h3 id="env-title"><span class="icon env">🌍</span> <span>Environmental</span></h3>
+          <div class="kpi">
+            <div style="flex:1;">
+              <div class="metric" data-value="62">62 kWh / 10k tx</div>
+              <div class="meta small">Target ≤ 50 kWh / 10k tx</div>
+              <div class="progress" aria-hidden="true"><span style="width:62%"></span></div>
+            </div>
+            <div style="text-align:right;">
+              <div class="small">Renewables</div>
+              <div class="metric" data-value="68">68%</div>
+              <div class="small">Target: 80%</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div class="small">GHG avoided</div>
+            <div class="metric" data-value="4200">4,200 tCO₂e / yr</div>
+            <div class="small">Target: 5,000 tCO₂e</div>
+          </div>
+        </section>
+
+        <!-- Social -->
+        <section class="card soc" aria-labelledby="soc-title">
+          <h3 id="soc-title"><span class="icon soc">👥</span> <span>Social</span></h3>
+          <div class="kpi">
+            <div style="flex:1;">
+              <div class="metric" data-value="29">29%</div>
+              <div class="meta small">Rural adoption (Target ≥ 35%)</div>
+              <div class="progress" aria-hidden="true"><span style="width:29%"></span></div>
+            </div>
+            <div style="text-align:right;">
+              <div class="small">Literacy completion</div>
+              <div class="metric" data-value="62">62%</div>
+              <div class="small">Target: 75%</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div class="small">User trust score</div>
+            <div class="metric" data-value="76">76 / 100</div>
+            <div class="small">Target: 80</div>
+          </div>
+        </section>
+
+        <!-- Economic -->
+        <section class="card eco" aria-labelledby="eco-title">
+          <h3 id="eco-title"><span class="icon eco">💰</span> <span>Economic</span></h3>
+          <div class="kpi">
+            <div style="flex:1;">
+              <div class="metric" data-value="12">12%</div>
+              <div class="meta small">OPEX reduction (Target 15%)</div>
+              <div class="progress" aria-hidden="true"><span style="width:12%"></span></div>
+            </div>
+            <div style="text-align:right;">
+              <div class="small">Fraud rate</div>
+              <div class="metric" data-value="0.07">0.07%</div>
+              <div class="small">Target &lt; 0.1%</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div class="small">Citizen cost savings</div>
+            <div class="metric" data-value="1700">R1,700 / yr</div>
+            <div class="small">Target: R1,700</div>
+          </div>
+        </section>
+
+        <!-- Governance -->
+        <section class="card gov" aria-labelledby="gov-title">
+          <h3 id="gov-title"><span class="icon gov">🏛️</span> <span>Governance</span></h3>
+          <div class="kpi">
+            <div style="flex:1;">
+              <div class="metric" data-value="0">0</div>
+              <div class="meta small">Major security incidents (per qtr)</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="small">Stage-gate pass rate</div>
+              <div class="metric" data-value="88">88%</div>
+              <div class="small">Target: 100%</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div class="small">Agent audit compliance</div>
+            <div class="metric" data-value="92">92%</div>
+            <div class="small">Target: 95%</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- right: summary, gauges, KPI table -->
+      <aside class="summary">
+        <div class="card" style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <h3 style="margin:0">Key Summary</h3>
+            </div>
+            <div style="text-align:right">
+              <div class="small">Overall progress</div>
+              <div style="font-size:20px;font-weight:800">68%</div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px">
+            <div class="gauge" aria-hidden="true">
+              <!-- circular gauge (Renewables) -->
+              <svg viewBox="0 0 36 36" width="120" height="120">
+                <defs>
+                  <linearGradient id="g1" x1="0" x2="1">
+                    <stop offset="0%" stop-color="#2c9f6e"/>
+                    <stop offset="100%" stop-color="#2aa7a0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M18 2.1a15.9 15.9 0 1 1 0 31.8 15.9 15.9 0 1 1 0-31.8" fill="none" stroke="#eee" stroke-width="3"/>
+                <path class="circle" d="M18 2.1a15.9 15.9 0 1 1 0 31.8 15.9 15.9 0 1 1 0-31.8" fill="none" stroke="url(#g1)" stroke-width="3" stroke-linecap="round" stroke-dasharray="68 100" transform="rotate(-90 18 18)"/>
+                <text x="18" y="20.5" text-anchor="middle" font-size="7" fill="#123" font-weight="700">68%</text>
+                <text x="18" y="27.5" text-anchor="middle" font-size="4.2" fill="#666">Renewables</text>
+              </svg>
+              <div class="gtext">
+                <div class="small">Energy intensity</div>
+                <div class="val">62 kWh / 10k tx</div>
+                <div class="small">Target: ≤ 50</div>
+              </div>
+            </div>
+
+            <div style="flex:1">
+              <table class="table" role="table" aria-label="KPI table">
+                <tbody>
+                  <tr><td class="title">Rural adoption</td><td style="text-align:right">29% (Target 35%)</td></tr>
+                  <tr><td class="title">Digital literacy</td><td style="text-align:right">62% (Target 75%)</td></tr>
+                  <tr><td class="title">OPEX reduction</td><td style="text-align:right">12% (Target 15%)</td></tr>
+                  <tr><td class="title">Fraud rate</td><td style="text-align:right">0.07% (Target &lt;0.1%)</td></tr>
+                  <tr><td class="title">Agent audits</td><td style="text-align:right">92% (Target 95%)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0">Quick Actions</h3>
+          <ul style="margin:10px 0 0 18px;color:var(--muted);font-size:13px">
+            <li>Prioritise renewable-hosting regions</li>
+            <li>Launch device subsidy pilot in 3 provinces</li>
+            <li>Roll out USSD fallbacks & literacy training</li>
+            <li>Embed ESG checks into release stage-gates</li>
+          </ul>
+        </div>
+
+        <div class="card small">
+          <div style="display:flex;align-items:center;gap:10px;justify-content:space-between">
+            <div>
+              <div style="font-weight:700">Created by</div>
+              <div class="small">CtrlHUb</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>iNFORMATION SYSTEMS PROJECT MANAGEMENT: ASSIGNMENT 5 -SUSTAINANILITY</footer>
+  </div>
+
+  <!-- html2canvas CDN used only if user clicks download (fallback will show error if offline) -->
+  <script>
+    // small helper to download the capture area as PNG using html2canvas
+    async function downloadPNG(){
+      const btn = document.getElementById('downloadBtn');
+      btn.disabled = true;
+      btn.innerText = 'Rendering...';
+      try {
+        if (!window.html2canvas) {
+          // load html2canvas library on demand
+          await new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+            s.onload = resolve;
+            s.onerror = reject;
+            document.head.appendChild(s);
+          });
+        }
+        const el = document.getElementById('capture-area');
+        const canvas = await window.html2canvas(el, { scale: 2, useCORS: true });
+        const url = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'NGMP_Sustainability_Dashboard.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } catch (err) {
+        alert('Download failed — make sure you are online so the html2canvas library can be loaded. You can also use Print → Save as PDF/Print to PNG in your browser.');
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Download PNG';
+      }
+    }
+    document.getElementById('downloadBtn').addEventListener('click', downloadPNG);
+  </script>
+</body>
+</html>
